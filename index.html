@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Jogos criados em prol da rezenha dos guri.">
+    <title>REZENHA GAMES</title>
+
+    <style>
+        /* =========================================
+           1. VARIÁVEIS DE CORES E ESTILO GERAL
+           ========================================= */
+        :root {
+            --bg-principal: #0d0f12;
+            --bg-card: #161a20;
+            --bg-card-hover: #1e242c;
+            --borda: #282e38;
+            --texto-principal: #f3f4f6;
+            --texto-secundario: #9ca3af;
+            --destaque: #22c55e;
+            --destaque-hover: #16a34a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-principal);
+            color: var(--texto-principal);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* =========================================
+           2. CABEÇALHO
+           ========================================= */
+        header {
+            background-color: rgba(13, 15, 18, 0.92);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--borda);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .nav-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 64px;
+        }
+
+        .logo {
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            color: var(--texto-principal);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo span {
+            color: var(--destaque);
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 24px;
+        }
+
+        nav a {
+            color: var(--texto-secundario);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        nav a:hover {
+            color: var(--destaque);
+        }
+
+        /* =========================================
+           3. APRESENTAÇÃO
+           ========================================= */
+        .hero {
+            padding: 72px 20px 56px;
+            text-align: center;
+            border-bottom: 1px solid var(--borda);
+        }
+
+        .hero h1 {
+            font-size: clamp(2.2rem, 6vw, 3.5rem);
+            font-weight: 900;
+            letter-spacing: -1px;
+            margin-bottom: 12px;
+        }
+
+        .hero h1 span {
+            color: var(--destaque);
+        }
+
+        .hero .subtitulo {
+            font-size: clamp(1.1rem, 3vw, 1.35rem);
+            color: var(--texto-principal);
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .hero .descricao {
+            font-size: 0.95rem;
+            color: var(--texto-secundario);
+        }
+
+        /* =========================================
+           4. CATÁLOGO DE JOGOS
+           ========================================= */
+        main {
+            flex: 1;
+        }
+
+        section {
+            padding: 56px 0;
+        }
+
+        .secao-titulo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 28px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .secao-titulo::before {
+            content: "";
+            display: inline-block;
+            width: 4px;
+            height: 22px;
+            background-color: var(--destaque);
+            border-radius: 2px;
+        }
+
+        .catalogo-vazio {
+            background-color: var(--bg-card);
+            border: 1px dashed var(--borda);
+            border-radius: 12px;
+            padding: 48px 24px;
+            text-align: center;
+            color: var(--texto-secundario);
+        }
+
+        .catalogo-vazio .icone {
+            font-size: 2.4rem;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .catalogo-vazio p {
+            font-size: 1.05rem;
+            color: var(--texto-principal);
+            margin-bottom: 6px;
+        }
+
+        .catalogo-vazio small {
+            font-size: 0.9rem;
+            color: var(--texto-secundario);
+        }
+
+        .grade-jogos {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        .card-jogo {
+            background-color: var(--bg-card);
+            border: 1px solid var(--borda);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s, border-color 0.2s, background-color 0.2s;
+        }
+
+        .card-jogo:hover {
+            transform: translateY(-4px);
+            border-color: var(--destaque);
+            background-color: var(--bg-card-hover);
+        }
+
+        .card-capa {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background-color: #090a0c;
+            object-fit: cover;
+            border-bottom: 1px solid var(--borda);
+        }
+
+        .card-conteudo {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .card-genero {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--destaque);
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .card-titulo {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--texto-principal);
+        }
+
+        .card-descricao {
+            font-size: 0.9rem;
+            color: var(--texto-secundario);
+            margin-bottom: 20px;
+            flex: 1;
+        }
+
+        .btn-jogar {
+            display: block;
+            width: 100%;
+            text-align: center;
+            background-color: var(--destaque);
+            color: #052e16;
+            font-weight: 700;
+            font-size: 0.95rem;
+            padding: 12px;
+            border-radius: 8px;
+            text-decoration: none;
+            transition: background-color 0.2s;
+        }
+
+        .btn-jogar:hover {
+            background-color: var(--destaque-hover);
+            color: #ffffff;
+        }
+
+        /* =========================================
+           5. SOBRE E RODAPÉ
+           ========================================= */
+        .sobre-box {
+            background-color: var(--bg-card);
+            border: 1px solid var(--borda);
+            border-radius: 12px;
+            padding: 28px;
+            color: var(--texto-secundario);
+            font-size: 1rem;
+        }
+
+        footer {
+            border-top: 1px solid var(--borda);
+            padding: 24px 20px;
+            text-align: center;
+            color: var(--texto-secundario);
+            font-size: 0.85rem;
+            margin-top: 24px;
+        }
+
+        /* =========================================
+           6. AJUSTES PARA CELULAR (ANDROID)
+           ========================================= */
+        @media (max-width: 600px) {
+            .nav-bar {
+                height: 58px;
+            }
+
+            .logo {
+                font-size: 1.05rem;
+            }
+
+            nav ul {
+                gap: 16px;
+            }
+
+            .hero {
+                padding: 48px 20px 40px;
+            }
+
+            section {
+                padding: 40px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container nav-bar">
+            <a href="#" class="logo">🎮 REZENHA <span>GAMES</span></a>
+            <nav>
+                <ul>
+                    <li><a href="#jogos">Jogos</a></li>
+                    <li><a href="#sobre">Sobre</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <h1>REZENHA <span>GAMES</span></h1>
+            <p class="subtitulo">Site cheio de jogos rezenhos dos guri</p>
+            <p class="descricao">Jogos criados em prol da rezenha dos guri.</p>
+        </div>
+    </section>
+
+    <main class="container">
+        <section id="jogos">
+            <h2 class="secao-titulo">Nossos jogos</h2>
+            <div id="container-catalogo"></div>
+        </section>
+
+        <section id="sobre">
+            <h2 class="secao-titulo">Sobre</h2>
+            <div class="sobre-box">
+                <p>Rezenha Games é um projeto experimental com varios jogos de I.A</p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>© 2026 REZENHA GAMES.</p>
+        </div>
+    </footer>
+
+    <script>
+        /*
+           Adicione os jogos aqui dentro quando for publicar.
+           Enquanto estiver vazio ([]), aparece a mensagem de preparo.
+        */
+        const listaDeJogos = [];
+
+        const containerCatalogo = document.getElementById("container-catalogo");
+
+        function carregarCatalogo() {
+            if (listaDeJogos.length === 0) {
+                containerCatalogo.innerHTML = `
+                    <div class="catalogo-vazio">
+                        <span class="icone">🛠️</span>
+                        <p>Os guri ainda estão cozinhando os primeiros jogos...</p>
+                        <small>Logo menos o catálogo vai estar recheado. Volte em breve!</small>
+                    </div>
+                `;
+                return;
+            }
+
+            let htmlCards = '<div class="grade-jogos">';
+
+            listaDeJogos.forEach(jogo => {
+                htmlCards += `
+                    <article class="card-jogo">
+                        <img src="${jogo.imagem}" alt="Capa de ${jogo.titulo}" class="card-capa" onerror="this.src='https://placehold.co/600x338/090a0c/22c55e?text=REZENHA+GAMES'">
+                        <div class="card-conteudo">
+                            <span class="card-genero">${jogo.genero}</span>
+                            <h3 class="card-titulo">${jogo.titulo}</h3>
+                            <p class="card-descricao">${jogo.descricao}</p>
+                            <a href="${jogo.link}" class="btn-jogar">Jogar agora</a>
+                        </div>
+                    </article>
+                `;
+            });
+
+            htmlCards += '</div>';
+            containerCatalogo.innerHTML = htmlCards;
+        }
+
+        carregarCatalogo();
+    </script>
+
+</body>
+</html>
