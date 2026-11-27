@@ -169,23 +169,6 @@
             color: var(--texto-secundario);
         }
 
-        .catalogo-vazio .icone {
-            font-size: 2.4rem;
-            margin-bottom: 12px;
-            display: block;
-        }
-
-        .catalogo-vazio p {
-            font-size: 1.05rem;
-            color: var(--texto-principal);
-            margin-bottom: 6px;
-        }
-
-        .catalogo-vazio small {
-            font-size: 0.9rem;
-            color: var(--texto-secundario);
-        }
-
         .grade-jogos {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -288,9 +271,6 @@
             margin-top: 24px;
         }
 
-        /* =========================================
-           6. AJUSTES PARA CELULAR (ANDROID)
-           ========================================= */
         @media (max-width: 600px) {
             .nav-bar {
                 height: 58px;
@@ -314,7 +294,7 @@
         }
 
         /* =========================================
-           7. MODAL NATIVO - PLANE BUILDINGS
+           6. MODAL NATIVO - AIRPLANE BUILDINGS
            ========================================= */
         #pb-modal {
             position: fixed;
@@ -507,7 +487,7 @@
         }
 
         .pb-game-title {
-            font-size: 32px;
+            font-size: 30px;
             font-weight: 900;
             letter-spacing: 1px;
             text-transform: uppercase;
@@ -795,9 +775,9 @@
     </footer>
 
     <!-- =========================================
-         JOGO NATIVO: PLANE BUILDINGS
+         JOGO NATIVO: AIRPLANE BUILDINGS
          ========================================= -->
-    <div id="pb-modal" class="hidden" role="dialog" aria-modal="true" aria-label="Plane Buildings">
+    <div id="pb-modal" class="hidden" role="dialog" aria-modal="true" aria-label="Airplane Buildings">
         <div id="pb-game-container">
             <canvas id="pb-canvas"></canvas>
 
@@ -822,8 +802,8 @@
             <!-- Tela Inicial -->
             <div id="pb-start-overlay" class="pb-overlay">
                 <div class="pb-card">
-                    <div class="pb-game-title">Plane Buildings</div>
-                    <div class="pb-subtitle">Desvie dos arranha-céus e colete moedas!</div>
+                    <div class="pb-game-title">Airplane Buildings</div>
+                    <div class="pb-subtitle">Cuidado para não atingir as torres.</div>
                     <div class="pb-pilot-badge" id="pb-active-aircraft-label">✈️ Jato Comercial</div>
                     <button id="pb-start-btn" class="pb-btn-primary" type="button">Decolar</button>
                     <button id="pb-open-shop-start" class="pb-btn-shop" type="button">🛒 Loja / Hangar</button>
@@ -834,3 +814,1480 @@
 
             <!-- Tela de Game Over -->
             <div id="pb-gameover-overlay" class="pb-overlay hidden">
+                <div class="pb-card">
+                    <div class="pb-game-title" style="font-size: 28px;">Fim de Voo</div>
+                    <div class="pb-rank-pill" id="pb-rank-label">Patente: Piloto</div>
+                    <div class="pb-stats-grid">
+                        <div class="pb-stat-box">
+                            <div class="pb-stat-label">Pontos</div>
+                            <div class="pb-stat-value" id="pb-final-score">0</div>
+                        </div>
+                        <div class="pb-stat-box">
+                            <div class="pb-stat-label">Recorde</div>
+                            <div class="pb-stat-value" id="pb-best-score">0</div>
+                        </div>
+                        <div class="pb-stat-box">
+                            <div class="pb-stat-label">Moedas</div>
+                            <div class="pb-stat-value gold" id="pb-earned-coins">+0</div>
+                        </div>
+                    </div>
+                    <button id="pb-restart-btn" class="pb-btn-primary" type="button">Voar Novamente</button>
+                    <button id="pb-open-shop-over" class="pb-btn-shop" type="button">🛒 Loja / Hangar</button>
+                    <button id="pb-exit-over-btn" class="pb-btn-back" type="button">Voltar para REZENHA GAMES</button>
+                </div>
+            </div>
+
+            <!-- Tela da Loja / Hangar -->
+            <div id="pb-shop-overlay" class="pb-overlay hidden">
+                <div class="pb-card">
+                    <div class="pb-game-title" style="font-size: 26px;">Hangar &amp; Loja</div>
+                    <div class="pb-subtitle">Saldo disponível: <strong style="color:#ffd166;" id="pb-shop-balance">0</strong> moedas</div>
+
+                    <!-- Item 1: Avião Comercial -->
+                    <div class="pb-shop-item" id="pb-item-plane">
+                        <div class="pb-shop-item-header">
+                            <span class="pb-shop-item-title">✈️ Avião Comercial</span>
+                            <span class="pb-shop-item-tag">Padrão</span>
+                        </div>
+                        <div class="pb-shop-item-desc">Jato bimotor de passageiros com voo estável e rastro de turbina.</div>
+                        <button id="pb-btn-select-plane" class="pb-btn-action pb-btn-equip" type="button">Equipado</button>
+                    </div>
+
+                    <!-- Item 2: Helicóptero -->
+                    <div class="pb-shop-item" id="pb-item-heli">
+                        <div class="pb-shop-item-header">
+                            <span class="pb-shop-item-title">🚁 Helicóptero</span>
+                            <span class="pb-shop-item-tag" style="background:rgba(251,191,36,0.2);color:#fcd34d;">500 Moedas</span>
+                        </div>
+                        <div class="pb-shop-item-desc">Rotor de alta agilidade e trilha sonora exclusiva <em>"On &amp; On"</em> durante o voo!</div>
+                        <button id="pb-btn-buy-heli" class="pb-btn-action pb-btn-buy" type="button">Comprar (500 Moedas)</button>
+                        <div class="pb-custom-audio-row">
+                            <span class="pb-custom-audio-label" id="pb-custom-track-name">Trilha: Synth "On &amp; On"</span>
+                            <button id="pb-btn-upload-mp3" class="pb-btn-mini" type="button">MP3 / OGG</button>
+                            <input type="file" id="pb-mp3-file-input" accept="audio/*" style="display:none;" />
+                        </div>
+                    </div>
+
+                    <button id="pb-close-shop-btn" class="pb-btn-back" type="button">Voltar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================
+           CATÁLOGO NATIVO DO REZENHA GAMES
+           ========================================= */
+        const fotoAirplaneBuildings = "data:image/svg+xml;utf8," + encodeURIComponent(`
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+                <defs>
+                    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#0c4a6e"/>
+                        <stop offset="55%" stop-color="#0284c7"/>
+                        <stop offset="100%" stop-color="#7dd3fc"/>
+                    </linearGradient>
+                </defs>
+                <rect width="640" height="360" fill="url(#sky)"/>
+                <circle cx="515" cy="72" r="34" fill="#fef9c3" opacity="0.9"/>
+                <rect x="0" y="305" width="640" height="55" fill="#1e293b"/>
+                <rect x="0" y="302" width="640" height="6" fill="#475569"/>
+                <rect x="0" y="326" width="640" height="4" fill="#facc15" stroke="#1e293b" stroke-dasharray="22 18"/>
+
+                <!-- Prédio superior -->
+                <rect x="380" y="0" width="84" height="118" fill="#2b3a4a" stroke="#0f172a" stroke-width="3"/>
+                <rect x="450" y="0" width="14" height="118" fill="#1c2631"/>
+                <rect x="375" y="108" width="94" height="12" fill="#475569" stroke="#0f172a" stroke-width="2.5"/>
+                <rect x="394" y="18" width="12" height="14" fill="#fde047"/>
+                <rect x="414" y="18" width="12" height="14" fill="#fde047"/>
+                <rect x="434" y="18" width="12" height="14" fill="#0f172a"/>
+                <rect x="394" y="44" width="12" height="14" fill="#0f172a"/>
+                <rect x="414" y="44" width="12" height="14" fill="#fde047"/>
+                <rect x="434" y="44" width="12" height="14" fill="#fde047"/>
+                <rect x="394" y="70" width="12" height="14" fill="#fde047"/>
+                <rect x="414" y="70" width="12" height="14" fill="#0f172a"/>
+                <rect x="434" y="70" width="12" height="14" fill="#fde047"/>
+
+                <!-- Prédio inferior -->
+                <rect x="380" y="212" width="84" height="90" fill="#2b3a4a" stroke="#0f172a" stroke-width="3"/>
+                <rect x="450" y="212" width="14" height="90" fill="#1c2631"/>
+                <rect x="375" y="212" width="94" height="12" fill="#475569" stroke="#0f172a" stroke-width="2.5"/>
+                <rect x="394" y="236" width="12" height="14" fill="#fde047"/>
+                <rect x="414" y="236" width="12" height="14" fill="#0f172a"/>
+                <rect x="434" y="236" width="12" height="14" fill="#fde047"/>
+                <rect x="394" y="262" width="12" height="14" fill="#0f172a"/>
+                <rect x="414" y="262" width="12" height="14" fill="#fde047"/>
+                <rect x="434" y="262" width="12" height="14" fill="#fde047"/>
+
+                <!-- Avião comercial -->
+                <g transform="translate(185, 165) rotate(-6)">
+                    <polygon points="-32,-4 -48,-28 -28,-28 -16,-4" fill="#dc2626"/>
+                    <ellipse cx="0" cy="0" rx="46" ry="17" fill="#f8fafc" stroke="#0f172a" stroke-width="3"/>
+                    <rect x="-32" y="0" width="64" height="5" fill="#0284c7"/>
+                    <rect x="-32" y="5" width="60" height="3" fill="#ef4444"/>
+                    <rect x="-22" y="-7" width="4" height="5" fill="#1e293b"/>
+                    <rect x="-14" y="-7" width="4" height="5" fill="#1e293b"/>
+                    <rect x="-6" y="-7" width="4" height="5" fill="#1e293b"/>
+                    <rect x="2" y="-7" width="4" height="5" fill="#1e293b"/>
+                    <rect x="10" y="-7" width="4" height="5" fill="#1e293b"/>
+                    <polygon points="26,-10 40,-3 26,-3" fill="#38bdf8"/>
+                    <polygon points="6,4 -14,26 -24,26 -8,4" fill="#cbd5e1" stroke="#0f172a" stroke-width="2.5"/>
+                    <rect x="-6" y="10" width="16" height="9" rx="2" fill="#334155"/>
+                </g>
+
+                <!-- Selo do título -->
+                <rect x="20" y="20" width="236" height="38" rx="10" fill="#0f172a" fill-opacity="0.82"/>
+                <text x="34" y="45" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="900">AIRPLANE BUILDINGS</text>
+            </svg>
+        `);
+
+        const listaDeJogos = [
+            {
+                titulo: "Airplane Buildings",
+                genero: "Arcade",
+                descricao: "Cuidado para não atingir as torres.",
+                imagem: fotoAirplaneBuildings,
+                jogoId: "airplane-buildings"
+            }
+        ];
+
+        const containerCatalogo = document.getElementById("container-catalogo");
+
+        function carregarCatalogo() {
+            if (listaDeJogos.length === 0) {
+                containerCatalogo.innerHTML = `
+                    <div class="catalogo-vazio">
+                        <p>Nenhum jogo cadastrado ainda.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let htmlCards = '<div class="grade-jogos">';
+
+            listaDeJogos.forEach(jogo => {
+                htmlCards += `
+                    <article class="card-jogo">
+                        <img src="${jogo.imagem}" alt="Foto de ${jogo.titulo}" class="card-capa">
+                        <div class="card-conteudo">
+                            <span class="card-genero">${jogo.genero}</span>
+                            <h3 class="card-titulo">${jogo.titulo}</h3>
+                            <p class="card-descricao">${jogo.descricao}</p>
+                            <button type="button" class="btn-jogar" data-jogo="${jogo.jogoId}">Jogar agora</button>
+                        </div>
+                    </article>
+                `;
+            });
+
+            htmlCards += '</div>';
+            containerCatalogo.innerHTML = htmlCards;
+        }
+
+        carregarCatalogo();
+
+        /* =========================================
+           ENGINE ORIGINAL DO JOGO
+           ========================================= */
+        (() => {
+            const memoryFallback = {};
+            const SafeStorage = {
+                get(key, defaultVal) {
+                    try {
+                        const val = window.localStorage.getItem(key);
+                        return val !== null ? val : defaultVal;
+                    } catch (e) {
+                        return Object.prototype.hasOwnProperty.call(memoryFallback, key)
+                            ? memoryFallback[key]
+                            : defaultVal;
+                    }
+                },
+                set(key, val) {
+                    memoryFallback[key] = String(val);
+                    try {
+                        window.localStorage.setItem(key, String(val));
+                    } catch (e) {}
+                }
+            };
+
+            let gameState = 'START';
+            let totalCoins = parseInt(SafeStorage.get('pb_coins', '0'), 10) || 0;
+            let bestScore = parseInt(SafeStorage.get('pb_best', '0'), 10) || 0;
+            let heliUnlocked = SafeStorage.get('pb_heli_unlocked', '0') === '1';
+            let equippedAircraft = SafeStorage.get('pb_equipped', 'plane');
+            if (equippedAircraft === 'helicopter' && !heliUnlocked) {
+                equippedAircraft = 'plane';
+            }
+
+            const SafeAudio = {
+                ctx: null,
+                muted: SafeStorage.get('pb_muted', '0') === '1',
+                bgmInterval: null,
+                bgmStep: 0,
+                bgmPlaying: false,
+                customAudioEl: null,
+
+                init() {
+                    try {
+                        if (!this.ctx) {
+                            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                            if (AudioCtx) {
+                                this.ctx = new AudioCtx();
+                            }
+                        }
+                        if (this.ctx && this.ctx.state === 'suspended') {
+                            this.ctx.resume().catch(() => {});
+                        }
+                    } catch (e) {
+                        this.ctx = null;
+                    }
+                },
+
+                toggleMute() {
+                    this.muted = !this.muted;
+                    SafeStorage.set('pb_muted', this.muted ? '1' : '0');
+                    if (this.customAudioEl) {
+                        this.customAudioEl.muted = this.muted;
+                    }
+                    if (this.muted) {
+                        this.stopHeliMusic();
+                    } else if (gameState === 'PLAYING' && equippedAircraft === 'helicopter') {
+                        this.startHeliMusic();
+                    }
+                    return this.muted;
+                },
+
+                playTone(freq, endFreq, duration, type = 'sine', volume = 0.12, delay = 0) {
+                    if (this.muted) return;
+                    this.init();
+                    if (!this.ctx) return;
+                    try {
+                        const now = this.ctx.currentTime + delay;
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = type;
+                        osc.frequency.setValueAtTime(freq, now);
+                        if (endFreq && endFreq !== freq) {
+                            osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+                        }
+                        gain.gain.setValueAtTime(volume, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + duration + 0.02);
+                    } catch (e) {}
+                },
+
+                playFlap(isHeli) {
+                    if (isHeli) {
+                        this.playTone(130, 195, 0.09, 'triangle', 0.11);
+                        this.playTone(260, 320, 0.06, 'sine', 0.05, 0.02);
+                    } else {
+                        this.playTone(180, 310, 0.11, 'sine', 0.12);
+                    }
+                },
+
+                playScore() {
+                    this.playTone(587.33, 587.33, 0.08, 'triangle', 0.11, 0);
+                    this.playTone(880.0, 880.0, 0.14, 'triangle', 0.12, 0.07);
+                },
+
+                playProjectile() {
+                    this.playTone(720, 240, 0.14, 'sawtooth', 0.06);
+                },
+
+                playExplosion() {
+                    if (this.muted) return;
+                    this.init();
+                    if (!this.ctx) return;
+                    try {
+                        const now = this.ctx.currentTime;
+                        const bufferSize = Math.floor(this.ctx.sampleRate * 0.85);
+                        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                        const data = buffer.getChannelData(0);
+                        for (let i = 0; i < bufferSize; i++) {
+                            data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 1.6);
+                        }
+
+                        const noise = this.ctx.createBufferSource();
+                        noise.buffer = buffer;
+
+                        const filter = this.ctx.createBiquadFilter();
+                        filter.type = 'lowpass';
+                        filter.frequency.setValueAtTime(950, now);
+                        filter.frequency.exponentialRampToValueAtTime(90, now + 0.8);
+
+                        const gain = this.ctx.createGain();
+                        gain.gain.setValueAtTime(0.35, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+
+                        noise.connect(filter);
+                        filter.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        noise.start(now);
+
+                        this.playTone(115, 28, 0.65, 'sawtooth', 0.25, 0);
+                    } catch (e) {}
+                },
+
+                setCustomFile(file) {
+                    if (!file) return;
+                    try {
+                        if (this.customAudioEl) {
+                            this.customAudioEl.pause();
+                            URL.revokeObjectURL(this.customAudioEl.src);
+                        }
+                        const url = URL.createObjectURL(file);
+                        const audio = new Audio(url);
+                        audio.loop = true;
+                        audio.volume = 0.65;
+                        audio.muted = this.muted;
+                        this.customAudioEl = audio;
+                        document.getElementById('pb-custom-track-name').textContent = 'MP3: ' + file.name;
+                    } catch (e) {}
+                },
+
+                startHeliMusic() {
+                    if (this.muted) return;
+                    this.stopHeliMusic();
+                    this.bgmPlaying = true;
+
+                    if (this.customAudioEl) {
+                        this.customAudioEl.currentTime = 0;
+                        this.customAudioEl.muted = this.muted;
+                        this.customAudioEl.play().catch(() => {});
+                        return;
+                    }
+
+                    this.init();
+                    if (!this.ctx) return;
+
+                    const melody = [
+                        369.99, 329.63, 369.99, 440.00, 369.99, 329.63, 293.66, 0,
+                        293.66, 329.63, 369.99, 440.00, 369.99, 329.63, 277.18, 0,
+                        440.00, 493.88, 554.37, 493.88, 440.00, 369.99, 329.63, 0,
+                        329.63, 369.99, 440.00, 369.99, 329.63, 293.66, 277.18, 0
+                    ];
+                    const bass = [
+                        92.50, 0, 92.50, 0, 92.50, 0, 110.00, 0,
+                        73.42, 0, 73.42, 0, 73.42, 0, 82.41, 0,
+                        110.00, 0, 110.00, 0, 110.00, 0, 92.50, 0,
+                        82.41, 0, 82.41, 0, 82.41, 0, 69.30, 0
+                    ];
+
+                    this.bgmStep = 0;
+                    const stepMs = 190;
+
+                    const tick = () => {
+                        if (!this.bgmPlaying || this.muted) return;
+                        const idx = this.bgmStep % melody.length;
+                        const note = melody[idx];
+                        const bassNote = bass[idx];
+
+                        if (note > 0) {
+                            this.playTone(note, note * 0.995, 0.16, 'triangle', 0.085, 0);
+                        }
+                        if (bassNote > 0) {
+                            this.playTone(bassNote, bassNote * 0.85, 0.17, 'sine', 0.12, 0);
+                        }
+                        if (idx % 2 === 1) {
+                            this.playTone(1400, 900, 0.03, 'square', 0.018, 0);
+                        }
+                        this.bgmStep++;
+                    };
+
+                    tick();
+                    this.bgmInterval = window.setInterval(tick, stepMs);
+                },
+
+                stopHeliMusic() {
+                    this.bgmPlaying = false;
+                    if (this.bgmInterval) {
+                        clearInterval(this.bgmInterval);
+                        this.bgmInterval = null;
+                    }
+                    if (this.customAudioEl) {
+                        try {
+                            this.customAudioEl.pause();
+                        } catch (e) {}
+                    }
+                }
+            };
+
+            const modal = document.getElementById('pb-modal');
+            const canvas = document.getElementById('pb-canvas');
+            const ctx = canvas.getContext('2d');
+            const gameContainer = document.getElementById('pb-game-container');
+
+            const coinCountEl = document.getElementById('pb-coin-count');
+            const soundBtn = document.getElementById('pb-sound-btn');
+            const scoreDisplayEl = document.getElementById('pb-score-display');
+            const levelAlertEl = document.getElementById('pb-level-alert');
+
+            const startOverlay = document.getElementById('pb-start-overlay');
+            const gameoverOverlay = document.getElementById('pb-gameover-overlay');
+            const shopOverlay = document.getElementById('pb-shop-overlay');
+
+            const activeAircraftLabel = document.getElementById('pb-active-aircraft-label');
+            const finalScoreEl = document.getElementById('pb-final-score');
+            const bestScoreEl = document.getElementById('pb-best-score');
+            const earnedCoinsEl = document.getElementById('pb-earned-coins');
+            const rankLabelEl = document.getElementById('pb-rank-label');
+
+            const shopBalanceEl = document.getElementById('pb-shop-balance');
+            const itemPlaneEl = document.getElementById('pb-item-plane');
+            const itemHeliEl = document.getElementById('pb-item-heli');
+            const btnSelectPlane = document.getElementById('pb-btn-select-plane');
+            const btnBuyHeli = document.getElementById('pb-btn-buy-heli');
+
+            let width = 400;
+            let height = 700;
+            let rafId = null;
+
+            function resizeCanvas() {
+                const rect = gameContainer.getBoundingClientRect();
+                width = Math.max(300, Math.floor(rect.width || 400));
+                height = Math.max(480, Math.floor(rect.height || 700));
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                canvas.width = width * dpr;
+                canvas.height = height * dpr;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            window.addEventListener('resize', () => {
+                if (!modal.classList.contains('hidden')) {
+                    resizeCanvas();
+                }
+            });
+
+            let score = 0;
+            let sessionCoins = 0;
+            let frameCount = 0;
+            let level30AlertTimer = 0;
+            let gameOverLockUntil = 0;
+
+            let explosionTimer = 0;
+            const EXPLOSION_DURATION = 1.25;
+            let shakeIntensity = 0;
+            let flashAlpha = 0;
+            let shockwaves = [];
+            let explosionParticles = [];
+            let debrisPieces = [];
+
+            const player = {
+                x: 95,
+                y: 300,
+                vy: 0,
+                radius: 15,
+                rotation: 0,
+                rotorAngle: 0
+            };
+
+            const GRAVITY = 0.44;
+            const JUMP_FORCE = -7.6;
+            const GROUND_HEIGHT = 74;
+
+            let clouds = [];
+            let bgBuildings = [];
+            let buildings = [];
+            let projectiles = [];
+            let trails = [];
+            let floatingCoins = [];
+            let roadOffset = 0;
+            let buildingSpawnTimer = 0;
+
+            const BUILDING_PALETTES = [
+                { body: '#2b3a4a', dark: '#1c2631', trim: '#475569', winOn: '#fde047', winOff: '#0f172a' },
+                { body: '#374151', dark: '#1f2937', trim: '#6b7280', winOn: '#bae6fd', winOff: '#111827' },
+                { body: '#3f3cbb', dark: '#27247a', trim: '#6366f1', winOn: '#fef08a', winOff: '#1e1b4b' }
+            ];
+
+            function initScenery() {
+                clouds = [];
+                for (let i = 0; i < 6; i++) {
+                    clouds.push({
+                        x: Math.random() * width,
+                        y: 45 + Math.random() * (height * 0.42),
+                        scale: 0.6 + Math.random() * 0.7,
+                        speed: 0.25 + Math.random() * 0.3
+                    });
+                }
+
+                bgBuildings = [];
+                let bx = 0;
+                while (bx < width + 160) {
+                    const bw = 42 + Math.random() * 38;
+                    const bh = 90 + Math.random() * 140;
+                    bgBuildings.push({
+                        x: bx,
+                        w: bw,
+                        h: bh,
+                        color: Math.random() > 0.5 ? '#162447' : '#1b2a4e'
+                    });
+                    bx += bw - 4;
+                }
+            }
+
+            function updateUI() {
+                coinCountEl.textContent = totalCoins;
+                shopBalanceEl.textContent = totalCoins;
+                soundBtn.textContent = SafeAudio.muted ? '🔇' : '🔊';
+
+                if (equippedAircraft === 'helicopter') {
+                    activeAircraftLabel.textContent = '🚁 Helicóptero Equipado';
+                } else {
+                    activeAircraftLabel.textContent = '✈️ Avião Comercial Equipado';
+                }
+
+                if (equippedAircraft === 'plane') {
+                    itemPlaneEl.classList.add('equipped');
+                    btnSelectPlane.textContent = 'Equipado ✓';
+                    btnSelectPlane.className = 'pb-btn-action pb-btn-equipped';
+                } else {
+                    itemPlaneEl.classList.remove('equipped');
+                    btnSelectPlane.textContent = 'Equipar Avião';
+                    btnSelectPlane.className = 'pb-btn-action pb-btn-equip';
+                }
+
+                if (heliUnlocked) {
+                    if (equippedAircraft === 'helicopter') {
+                        itemHeliEl.classList.add('equipped');
+                        btnBuyHeli.textContent = 'Equipado ✓';
+                        btnBuyHeli.className = 'pb-btn-action pb-btn-equipped';
+                        btnBuyHeli.disabled = false;
+                    } else {
+                        itemHeliEl.classList.remove('equipped');
+                        btnBuyHeli.textContent = 'Equipar Helicóptero';
+                        btnBuyHeli.className = 'pb-btn-action pb-btn-equip';
+                        btnBuyHeli.disabled = false;
+                    }
+                } else {
+                    itemHeliEl.classList.remove('equipped');
+                    btnBuyHeli.textContent = 'Comprar (500 Moedas)';
+                    btnBuyHeli.className = 'pb-btn-action pb-btn-buy';
+                    btnBuyHeli.disabled = totalCoins < 500;
+                }
+            }
+
+            function getRank(pts) {
+                if (pts >= 50) return '🏆 Lenda dos Céus';
+                if (pts >= 30) return '🎖️ Ás da Aviação';
+                if (pts >= 15) return '✈️ Comandante';
+                if (pts >= 5) return '🛫 Capitão';
+                return '🧭 Piloto Cadete';
+            }
+
+            function resetGame() {
+                score = 0;
+                sessionCoins = 0;
+                frameCount = 0;
+                level30AlertTimer = 0;
+                levelAlertEl.classList.remove('visible');
+
+                player.x = Math.round(width * 0.25);
+                player.y = Math.round(height * 0.44);
+                player.vy = 0;
+                player.rotation = 0;
+
+                buildings = [];
+                projectiles = [];
+                trails = [];
+                floatingCoins = [];
+                shockwaves = [];
+                explosionParticles = [];
+                debrisPieces = [];
+                shakeIntensity = 0;
+                flashAlpha = 0;
+                buildingSpawnTimer = 0;
+
+                scoreDisplayEl.textContent = '0';
+            }
+
+            function startGame() {
+                SafeAudio.init();
+                resetGame();
+                gameState = 'PLAYING';
+                startOverlay.classList.add('hidden');
+                gameoverOverlay.classList.add('hidden');
+                shopOverlay.classList.add('hidden');
+                scoreDisplayEl.style.display = 'block';
+
+                flap();
+                if (equippedAircraft === 'helicopter') {
+                    SafeAudio.startHeliMusic();
+                }
+            }
+
+            function flap() {
+                if (gameState !== 'PLAYING') return;
+                player.vy = JUMP_FORCE;
+                SafeAudio.playFlap(equippedAircraft === 'helicopter');
+
+                for (let i = 0; i < 4; i++) {
+                    trails.push({
+                        x: player.x - 16,
+                        y: player.y + (Math.random() * 8 - 4),
+                        vx: -2 - Math.random() * 1.5,
+                        vy: (Math.random() - 0.5) * 1.2,
+                        size: 3 + Math.random() * 3,
+                        alpha: 0.75
+                    });
+                }
+            }
+
+            function triggerExplosion() {
+                if (gameState !== 'PLAYING') return;
+                gameState = 'EXPLODING';
+                explosionTimer = EXPLOSION_DURATION;
+                shakeIntensity = 18;
+                flashAlpha = 0.92;
+                scoreDisplayEl.style.display = 'none';
+                levelAlertEl.classList.remove('visible');
+
+                SafeAudio.stopHeliMusic();
+                SafeAudio.playExplosion();
+
+                shockwaves.push({ x: player.x, y: player.y, r: 8, maxR: 135, alpha: 1, color: '#fff3b0' });
+                shockwaves.push({ x: player.x, y: player.y, r: 4, maxR: 95, alpha: 0.9, color: '#f97316' });
+
+                const fireColors = ['#ffffff', '#fde047', '#fb923c', '#ef4444', '#dc2626', '#334155', '#1e293b'];
+                for (let i = 0; i < 58; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = 1.2 + Math.random() * 7.5;
+                    const isSmoke = i > 38;
+                    explosionParticles.push({
+                        x: player.x,
+                        y: player.y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed - (isSmoke ? 1.2 : 0),
+                        size: isSmoke ? 8 + Math.random() * 10 : 4 + Math.random() * 7,
+                        color: fireColors[Math.floor(Math.random() * fireColors.length)],
+                        alpha: 1,
+                        decay: isSmoke ? 0.014 + Math.random() * 0.01 : 0.022 + Math.random() * 0.018,
+                        gravity: isSmoke ? -0.03 : 0.14
+                    });
+                }
+
+                const pieceColors = equippedAircraft === 'helicopter'
+                    ? ['#0284c7', '#38bdf8', '#facc15', '#1e293b']
+                    : ['#f8fafc', '#ef4444', '#0284c7', '#94a3b8'];
+
+                for (let i = 0; i < 10; i++) {
+                    const angle = -Math.PI * 0.9 + Math.random() * Math.PI * 0.8;
+                    const speed = 2.5 + Math.random() * 5.5;
+                    debrisPieces.push({
+                        x: player.x,
+                        y: player.y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed - 2,
+                        w: 7 + Math.random() * 9,
+                        h: 3 + Math.random() * 4,
+                        rot: Math.random() * Math.PI * 2,
+                        vRot: (Math.random() - 0.5) * 0.35,
+                        color: pieceColors[i % pieceColors.length]
+                    });
+                }
+            }
+
+            function finishGameOver() {
+                gameState = 'GAMEOVER';
+                gameOverLockUntil = performance.now() + 350;
+
+                if (score > bestScore) {
+                    bestScore = score;
+                    SafeStorage.set('pb_best', bestScore);
+                }
+
+                finalScoreEl.textContent = score;
+                bestScoreEl.textContent = bestScore;
+                earnedCoinsEl.textContent = '+' + sessionCoins;
+                rankLabelEl.textContent = getRank(score);
+
+                updateUI();
+                gameoverOverlay.classList.remove('hidden');
+            }
+
+            function spawnBuildingPair() {
+                const minGap = 136;
+                const maxGap = 158;
+                const gap = Math.max(minGap, maxGap - Math.min(20, score * 0.4));
+
+                const minTop = 68;
+                const maxBottom = height - GROUND_HEIGHT - 68;
+                const gapY = minTop + Math.random() * Math.max(60, maxBottom - minTop - gap);
+
+                const bWidth = 68;
+                const palette = BUILDING_PALETTES[Math.floor(Math.random() * BUILDING_PALETTES.length)];
+
+                const cols = 4;
+                const topRows = Math.floor(gapY / 22);
+                const bottomH = height - GROUND_HEIGHT - (gapY + gap);
+                const bottomRows = Math.floor(bottomH / 22);
+
+                const makeWinGrid = (r) => {
+                    const grid = [];
+                    for (let i = 0; i < r; i++) {
+                        const row = [];
+                        for (let c = 0; c < cols; c++) {
+                            row.push(Math.random() > 0.42);
+                        }
+                        grid.push(row);
+                    }
+                    return grid;
+                };
+
+                const hasTurret = score >= 30 && Math.random() < 0.68;
+                const turretOnTop = Math.random() > 0.5;
+
+                buildings.push({
+                    x: width + 20,
+                    w: bWidth,
+                    gapY: gapY,
+                    gapH: gap,
+                    passed: false,
+                    palette: palette,
+                    topWindows: makeWinGrid(topRows),
+                    bottomWindows: makeWinGrid(bottomRows),
+                    hasAntenna: Math.random() > 0.45,
+                    hasTurret: hasTurret,
+                    turretOnTop: turretOnTop,
+                    hasFired: false
+                });
+            }
+
+            function fireProjectile(b) {
+                const turretY = b.turretOnTop ? b.gapY - 14 : b.gapY + b.gapH + 14;
+                const startX = b.x;
+                const dx = player.x - startX;
+                const dy = player.y - turretY;
+                const dist = Math.hypot(dx, dy) || 1;
+                const speed = 4.9 + Math.min(2.2, (score - 30) * 0.05);
+
+                projectiles.push({
+                    x: startX,
+                    y: turretY,
+                    vx: -speed,
+                    vy: Math.max(-2.1, Math.min(2.1, (dy / dist) * speed * 0.55)),
+                    radius: 6
+                });
+                SafeAudio.playProjectile();
+            }
+
+            function update() {
+                frameCount++;
+                player.rotorAngle += 0.55;
+
+                for (const c of clouds) {
+                    c.x -= c.speed;
+                    if (c.x < -90) c.x = width + 90;
+                }
+
+                if (gameState === 'START') {
+                    player.y = height * 0.44 + Math.sin(frameCount * 0.06) * 8;
+                    roadOffset = (roadOffset + 2.2) % 40;
+                    return;
+                }
+
+                if (gameState === 'EXPLODING') {
+                    explosionTimer -= 1 / 60;
+                    shakeIntensity *= 0.9;
+                    flashAlpha = Math.max(0, flashAlpha - 0.065);
+
+                    for (let i = shockwaves.length - 1; i >= 0; i--) {
+                        const sw = shockwaves[i];
+                        sw.r += (sw.maxR - sw.r) * 0.16;
+                        sw.alpha -= 0.032;
+                        if (sw.alpha <= 0) shockwaves.splice(i, 1);
+                    }
+
+                    for (let i = explosionParticles.length - 1; i >= 0; i--) {
+                        const p = explosionParticles[i];
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        p.vy += p.gravity;
+                        p.vx *= 0.96;
+                        p.alpha -= p.decay;
+                        if (p.alpha <= 0) explosionParticles.splice(i, 1);
+                    }
+
+                    for (const d of debrisPieces) {
+                        d.x += d.vx;
+                        d.y += d.vy;
+                        d.vy += 0.28;
+                        d.rot += d.vRot;
+                    }
+
+                    if (explosionTimer <= 0) {
+                        finishGameOver();
+                    }
+                    return;
+                }
+
+                if (gameState !== 'PLAYING') return;
+
+                const gameSpeed = 2.75 + Math.min(1.65, score * 0.025);
+                roadOffset = (roadOffset + gameSpeed) % 40;
+
+                for (const bg of bgBuildings) {
+                    bg.x -= gameSpeed * 0.28;
+                    if (bg.x + bg.w < 0) {
+                        bg.x = width + 10;
+                    }
+                }
+
+                player.vy += GRAVITY;
+                player.y += player.vy;
+
+                const targetRot = Math.max(-0.45, Math.min(0.85, player.vy * 0.065));
+                player.rotation += (targetRot - player.rotation) * 0.18;
+
+                if (player.y - player.radius < 0) {
+                    player.y = player.radius;
+                    player.vy = 0;
+                }
+                if (player.y + player.radius >= height - GROUND_HEIGHT) {
+                    player.y = height - GROUND_HEIGHT - player.radius;
+                    triggerExplosion();
+                    return;
+                }
+
+                if (frameCount % 3 === 0) {
+                    trails.push({
+                        x: player.x - 18,
+                        y: player.y + 2,
+                        vx: -gameSpeed * 0.7,
+                        vy: (Math.random() - 0.5) * 0.5,
+                        size: equippedAircraft === 'helicopter' ? 2.5 : 3.5,
+                        alpha: 0.45
+                    });
+                }
+
+                for (let i = trails.length - 1; i >= 0; i--) {
+                    const t = trails[i];
+                    t.x += t.vx;
+                    t.y += t.vy;
+                    t.alpha -= 0.022;
+                    if (t.alpha <= 0) trails.splice(i, 1);
+                }
+
+                for (let i = floatingCoins.length - 1; i >= 0; i--) {
+                    const fc = floatingCoins[i];
+                    fc.y -= 1.3;
+                    fc.alpha -= 0.022;
+                    if (fc.alpha <= 0) floatingCoins.splice(i, 1);
+                }
+
+                if (level30AlertTimer > 0) {
+                    level30AlertTimer--;
+                    if (level30AlertTimer === 0) {
+                        levelAlertEl.classList.remove('visible');
+                    }
+                }
+
+                buildingSpawnTimer += gameSpeed;
+                if (buildingSpawnTimer >= 215) {
+                    buildingSpawnTimer = 0;
+                    spawnBuildingPair();
+                }
+
+                for (let i = buildings.length - 1; i >= 0; i--) {
+                    const b = buildings[i];
+                    b.x -= gameSpeed;
+
+                    if (b.hasTurret && !b.hasFired && b.x < width * 0.82) {
+                        b.hasFired = true;
+                        fireProjectile(b);
+                    }
+
+                    if (!b.passed && b.x + b.w < player.x) {
+                        b.passed = true;
+                        score++;
+                        sessionCoins++;
+                        totalCoins++;
+                        SafeStorage.set('pb_coins', totalCoins);
+
+                        scoreDisplayEl.textContent = score;
+                        coinCountEl.textContent = totalCoins;
+                        SafeAudio.playScore();
+
+                        floatingCoins.push({
+                            x: player.x + 8,
+                            y: player.y - 22,
+                            alpha: 1
+                        });
+
+                        if (score === 30) {
+                            level30AlertTimer = 190;
+                            levelAlertEl.classList.add('visible');
+                        }
+                    }
+
+                    const hitPad = 3;
+                    const withinX = player.x + player.radius - hitPad > b.x && player.x - player.radius + hitPad < b.x + b.w;
+                    if (withinX) {
+                        const hitTop = player.y - player.radius + hitPad < b.gapY;
+                        const hitBottom = player.y + player.radius - hitPad > b.gapY + b.gapH;
+                        if (hitTop || hitBottom) {
+                            triggerExplosion();
+                            return;
+                        }
+                    }
+
+                    if (b.x + b.w < -40) {
+                        buildings.splice(i, 1);
+                    }
+                }
+
+                for (let i = projectiles.length - 1; i >= 0; i--) {
+                    const p = projectiles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+
+                    const dist = Math.hypot(player.x - p.x, player.y - p.y);
+                    if (dist < player.radius + p.radius - 2) {
+                        triggerExplosion();
+                        return;
+                    }
+
+                    if (p.x < -30 || p.y < -30 || p.y > height) {
+                        projectiles.splice(i, 1);
+                    }
+                }
+            }
+
+            function drawSkyAndBackdrop() {
+                const skyGrad = ctx.createLinearGradient(0, 0, 0, height - GROUND_HEIGHT);
+                if (score >= 30) {
+                    skyGrad.addColorStop(0, '#0f172a');
+                    skyGrad.addColorStop(0.55, '#3b1d5e');
+                    skyGrad.addColorStop(1, '#c2410c');
+                } else {
+                    skyGrad.addColorStop(0, '#0c4a6e');
+                    skyGrad.addColorStop(0.55, '#0284c7');
+                    skyGrad.addColorStop(1, '#7dd3fc');
+                }
+                ctx.fillStyle = skyGrad;
+                ctx.fillRect(0, 0, width, height);
+
+                ctx.save();
+                ctx.fillStyle = score >= 30 ? 'rgba(251, 146, 60, 0.35)' : 'rgba(254, 240, 138, 0.35)';
+                ctx.beginPath();
+                ctx.arc(width * 0.78, height * 0.2, 46, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = score >= 30 ? '#fdba74' : '#fef9c3';
+                ctx.beginPath();
+                ctx.arc(width * 0.78, height * 0.2, 30, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+                for (const c of clouds) {
+                    ctx.beginPath();
+                    ctx.arc(c.x, c.y, 18 * c.scale, 0, Math.PI * 2);
+                    ctx.arc(c.x + 16 * c.scale, c.y - 6 * c.scale, 22 * c.scale, 0, Math.PI * 2);
+                    ctx.arc(c.x + 34 * c.scale, c.y, 17 * c.scale, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                const baseGroundY = height - GROUND_HEIGHT;
+                for (const bg of bgBuildings) {
+                    ctx.fillStyle = bg.color;
+                    ctx.fillRect(bg.x, baseGroundY - bg.h, bg.w, bg.h);
+                }
+            }
+
+            function drawBuildingSection(x, y, w, h, palette, winGrid, isTop, hasAntenna, hasTurret) {
+                if (h <= 0) return;
+
+                ctx.fillStyle = palette.body;
+                ctx.fillRect(x, y, w, h);
+
+                ctx.fillStyle = palette.dark;
+                ctx.fillRect(x + w - 12, y, 12, h);
+
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(x, y, w, h);
+
+                const winW = 9;
+                const winH = 11;
+                const padX = 10;
+                const startY = isTop ? y + 10 : y + 18;
+
+                for (let r = 0; r < winGrid.length; r++) {
+                    const wy = startY + r * 21;
+                    if (wy + winH > y + h - 14) break;
+                    for (let c = 0; c < winGrid[r].length; c++) {
+                        const wx = x + padX + c * 13;
+                        ctx.fillStyle = winGrid[r][c] ? palette.winOn : palette.winOff;
+                        ctx.fillRect(wx, wy, winW, winH);
+                    }
+                }
+
+                const capY = isTop ? y + h - 10 : y;
+                ctx.fillStyle = palette.trim;
+                ctx.fillRect(x - 3, capY, w + 6, 10);
+                ctx.strokeRect(x - 3, capY, w + 6, 10);
+
+                if (!isTop && hasAntenna) {
+                    const antX = x + w * 0.5;
+                    ctx.strokeStyle = '#94a3b8';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(antX, y);
+                    ctx.lineTo(antX, y - 22);
+                    ctx.stroke();
+
+                    const blink = Math.floor(frameCount / 18) % 2 === 0;
+                    ctx.fillStyle = blink ? '#ef4444' : '#7f1d1d';
+                    ctx.beginPath();
+                    ctx.arc(antX, y - 24, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                if (hasTurret) {
+                    const ty = isTop ? y + h - 14 : y + 14;
+                    ctx.fillStyle = '#ef4444';
+                    ctx.beginPath();
+                    ctx.arc(x - 2, ty, 7, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#fef08a';
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+                }
+            }
+
+            function drawBuildings() {
+                const groundY = height - GROUND_HEIGHT;
+                for (const b of buildings) {
+                    drawBuildingSection(
+                        b.x, 0, b.w, b.gapY,
+                        b.palette, b.topWindows, true, false,
+                        b.hasTurret && b.turretOnTop
+                    );
+                    const bottomY = b.gapY + b.gapH;
+                    drawBuildingSection(
+                        b.x, bottomY, b.w, groundY - bottomY,
+                        b.palette, b.bottomWindows, false, b.hasAntenna,
+                        b.hasTurret && !b.turretOnTop
+                    );
+                }
+            }
+
+            function drawProjectiles() {
+                for (const p of projectiles) {
+                    ctx.save();
+                    ctx.fillStyle = 'rgba(239, 68, 68, 0.35)';
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.radius + 5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#fef08a';
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.strokeStyle = '#dc2626';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            }
+
+            function drawGround() {
+                const groundY = height - GROUND_HEIGHT;
+                ctx.fillStyle = '#475569';
+                ctx.fillRect(0, groundY, width, 12);
+
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(0, groundY + 12, width, GROUND_HEIGHT - 12);
+
+                ctx.fillStyle = '#facc15';
+                for (let x = -roadOffset; x < width + 40; x += 40) {
+                    ctx.fillRect(x, groundY + 38, 22, 5);
+                }
+
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(0, groundY, width, 3);
+            }
+
+            function drawCommercialPlane() {
+                ctx.save();
+                ctx.translate(player.x, player.y);
+                ctx.rotate(player.rotation);
+
+                ctx.fillStyle = '#dc2626';
+                ctx.beginPath();
+                ctx.moveTo(-16, -2);
+                ctx.lineTo(-24, -15);
+                ctx.lineTo(-14, -15);
+                ctx.lineTo(-8, -2);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 23, 8.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 1.6;
+                ctx.stroke();
+
+                ctx.fillStyle = '#0284c7';
+                ctx.fillRect(-16, 0, 32, 2.5);
+                ctx.fillStyle = '#ef4444';
+                ctx.fillRect(-16, 2.5, 30, 1.5);
+
+                ctx.fillStyle = '#1e293b';
+                for (let wx = -11; wx <= 9; wx += 4) {
+                    ctx.fillRect(wx, -3.5, 2.2, 2.5);
+                }
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.moveTo(13, -5);
+                ctx.lineTo(20, -1.5);
+                ctx.lineTo(13, -1.5);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.beginPath();
+                ctx.moveTo(3, 2);
+                ctx.lineTo(-7, 13);
+                ctx.lineTo(-12, 13);
+                ctx.lineTo(-4, 2);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#334155';
+                ctx.fillRect(-3, 5, 8, 4.5);
+
+                ctx.restore();
+            }
+
+            function drawHelicopter() {
+                ctx.save();
+                ctx.translate(player.x, player.y);
+                ctx.rotate(player.rotation * 0.75);
+
+                ctx.fillStyle = '#0284c7';
+                ctx.fillRect(-24, -3, 16, 5);
+                ctx.fillStyle = '#facc15';
+                ctx.beginPath();
+                ctx.moveTo(-24, -3);
+                ctx.lineTo(-28, -10);
+                ctx.lineTo(-21, -3);
+                ctx.closePath();
+                ctx.fill();
+
+                const tailR = Math.sin(player.rotorAngle * 1.4) * 6;
+                ctx.strokeStyle = '#e2e8f0';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(-25, -5 - tailR);
+                ctx.lineTo(-25, -5 + tailR);
+                ctx.stroke();
+
+                ctx.strokeStyle = '#cbd5e1';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(-8, 9);
+                ctx.lineTo(-8, 13);
+                ctx.moveTo(6, 9);
+                ctx.lineTo(6, 13);
+                ctx.moveTo(-13, 13);
+                ctx.lineTo(12, 13);
+                ctx.stroke();
+
+                ctx.fillStyle = '#0284c7';
+                ctx.beginPath();
+                ctx.ellipse(0, 1, 15, 10, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 1.6;
+                ctx.stroke();
+
+                ctx.fillStyle = '#facc15';
+                ctx.fillRect(-12, 2, 24, 3);
+
+                ctx.fillStyle = '#7dd3fc';
+                ctx.beginPath();
+                ctx.arc(6, -1, 7, -Math.PI * 0.45, Math.PI * 0.35);
+                ctx.lineTo(3, 2);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = '#334155';
+                ctx.fillRect(-2, -13, 4, 5);
+
+                const bladeSpan = 26 * Math.abs(Math.cos(player.rotorAngle));
+                ctx.strokeStyle = '#f8fafc';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(-bladeSpan, -13);
+                ctx.lineTo(bladeSpan, -13);
+                ctx.stroke();
+
+                ctx.restore();
+            }
+
+            function drawExplosionEffects() {
+                for (const sw of shockwaves) {
+                    ctx.save();
+                    ctx.strokeStyle = sw.color;
+                    ctx.globalAlpha = Math.max(0, sw.alpha);
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                for (const d of debrisPieces) {
+                    ctx.save();
+                    ctx.translate(d.x, d.y);
+                    ctx.rotate(d.rot);
+                    ctx.fillStyle = d.color;
+                    ctx.fillRect(-d.w / 2, -d.h / 2, d.w, d.h);
+                    ctx.restore();
+                }
+
+                for (const p of explosionParticles) {
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, p.alpha);
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            function draw() {
+                ctx.save();
+
+                if (shakeIntensity > 0.3) {
+                    const sx = (Math.random() - 0.5) * shakeIntensity;
+                    const sy = (Math.random() - 0.5) * shakeIntensity;
+                    ctx.translate(sx, sy);
+                }
+
+                drawSkyAndBackdrop();
+                drawBuildings();
+                drawProjectiles();
+                drawGround();
+
+                for (const t of trails) {
+                    ctx.fillStyle = `rgba(255, 255, 255, ${t.alpha})`;
+                    ctx.beginPath();
+                    ctx.arc(t.x, t.y, t.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                if (gameState !== 'EXPLODING' && gameState !== 'GAMEOVER') {
+                    if (equippedAircraft === 'helicopter') {
+                        drawHelicopter();
+                    } else {
+                        drawCommercialPlane();
+                    }
+                }
+
+                if (gameState === 'EXPLODING') {
+                    drawExplosionEffects();
+                }
+
+                for (const fc of floatingCoins) {
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, fc.alpha);
+                    ctx.fillStyle = '#ffd166';
+                    ctx.font = '900 15px sans-serif';
+                    ctx.fillText('+1$', fc.x, fc.y);
+                    ctx.restore();
+                }
+
+                ctx.restore();
+
+                if (flashAlpha > 0.01) {
+                    ctx.fillStyle = `rgba(255, 248, 220, ${flashAlpha})`;
+                    ctx.fillRect(0, 0, width, height);
+                }
+            }
+
+            function gameLoop() {
+                if (modal.classList.contains('hidden')) {
+                    rafId = null;
+                    return;
+                }
+                update();
+                draw();
+                rafId = window.requestAnimationFrame(gameLoop);
+            }
+
+            function openModal() {
+                modal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+                resizeCanvas();
+                initScenery();
+                resetGame();
+                gameState = 'START';
+                startOverlay.classList.remove('hidden');
+                gameoverOverlay.classList.add('hidden');
+                shopOverlay.classList.add('hidden');
+                scoreDisplayEl.style.display = 'none';
+                updateUI();
+                if (!rafId) {
+                    rafId = window.requestAnimationFrame(gameLoop);
+                }
+            }
+
+            function closeModal() {
+                SafeAudio.stopHeliMusic();
+                gameState = 'START';
+                modal.classList.add('hidden');
+                document.body.style.overflow = '';
+                if (rafId) {
+                    window.cancelAnimationFrame(rafId);
+                    rafId = null;
+                }
+            }
+
+            containerCatalogo.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-jogo="airplane-buildings"]');
+                if (btn) {
+                    openModal();
+                }
+            });
+
+            function handleCanvasAction(e) {
+                if (e) e.preventDefault();
+                if (gameState === 'PLAYING') {
+                    flap();
+                }
+            }
+
+            canvas.addEventListener('pointerdown', handleCanvasAction);
+
+            window.addEventListener('keydown', (e) => {
+                if (modal.classList.contains('hidden')) return;
+
+                if (e.code === 'Escape') {
+                    e.preventDefault();
+                    closeModal();
+                    return;
+                }
+
+                if (e.code === 'Space' || e.code === 'ArrowUp') {
+                    e.preventDefault();
+                    if (gameState === 'PLAYING') {
+                        flap();
+                    } else if (gameState === 'START' && !startOverlay.classList.contains('hidden')) {
+                        startGame();
+                    } else if (gameState === 'GAMEOVER' && !gameoverOverlay.classList.contains('hidden')) {
+                        if (performance.now() >= gameOverLockUntil) {
+                            startGame();
+                        }
+                    }
+                }
+            });
+
+            document.getElementById('pb-start-btn').addEventListener('click', (e) => {
+                e.stopPropagation();
+                startGame();
+            });
+
+            document.getElementById('pb-restart-btn').addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (performance.now() < gameOverLockUntil) return;
+                startGame();
+            });
+
+            soundBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                SafeAudio.toggleMute();
+                updateUI();
+            });
+
+            document.getElementById('pb-exit-btn').addEventListener('click', (e) => {
+                e.stopPropagation();
+                closeModal();
+            });
+
+            document.getElementById('pb-exit-start-btn').addEventListener('click', (e) => {
+                e.stopPropagation();
+                closeModal();
+            });
+
+            document.getElementById('pb-exit-over-btn').addEventListener('click', (e) => {
+                e.stopPropagation();
+                closeModal();
+            });
+
+            let returnToOverlay = startOverlay;
+
+            function openShop(fromOverlay) {
+                returnToOverlay = fromOverlay;
+                fromOverlay.classList.add('hidden');
+                updateUI();
+                shopOverlay.classList.remove('hidden');
+            }
+
+            document.getElementById('pb-open-shop-start').addEventListener('click', (e) => {
+                e.stopPropagation();
+                openShop(startOverlay);
+            });
+
+            document.getElementById('pb-open-shop-over').addEventListener('click', (e) => {
+                e.stopPropagation();
+                openShop(gameoverOverlay);
+            });
+
+            document.getElementById('pb-close-shop-btn').addEventListener('click', (e) => {
+                e.stopPropagation();
+                shopOverlay.classList.add('hidden');
+                updateUI();
+                returnToOverlay.classList.remove('hidden');
+            });
+
+            btnSelectPlane.addEventListener('click', (e) => {
+                e.stopPropagation();
+                equippedAircraft = 'plane';
+                SafeStorage.set('pb_equipped', 'plane');
+                updateUI();
+            });
+
+            btnBuyHeli.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (heliUnlocked) {
+                    equippedAircraft = 'helicopter';
+                    SafeStorage.set('pb_equipped', 'helicopter');
+                    updateUI();
+                } else if (totalCoins >= 500) {
+                    totalCoins -= 500;
+                    heliUnlocked = true;
+                    equippedAircraft = 'helicopter';
+                    SafeStorage.set('pb_coins', totalCoins);
+                    SafeStorage.set('pb_heli_unlocked', '1');
+                    SafeStorage.set('pb_equipped', 'helicopter');
+                    SafeAudio.playScore();
+                    updateUI();
+                }
+            });
+
+            const mp3Input = document.getElementById('pb-mp3-file-input');
+            document.getElementById('pb-btn-upload-mp3').addEventListener('click', (e) => {
+                e.stopPropagation();
+                mp3Input.click();
+            });
+
+            mp3Input.addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (file) {
+                    SafeAudio.setCustomFile(file);
+                }
+            });
+        })();
+    </script>
+
+</body>
+</html>
