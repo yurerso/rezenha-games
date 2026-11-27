@@ -2,13 +2,13 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="description" content="Jogos criados em prol da rezenha dos guri.">
     <title>REZENHA GAMES</title>
 
     <style>
         /* =========================================
-           1. VARIÁVEIS DE CORES E ESTILO GERAL
+           1. VARIÁVEIS DE CORES E ESTILO GERAL (PORTAL)
            ========================================= */
         :root {
             --bg-principal: #0d0f12;
@@ -255,9 +255,11 @@
             font-weight: 700;
             font-size: 0.95rem;
             padding: 12px;
+            border: none;
             border-radius: 8px;
             text-decoration: none;
-            transition: background-color 0.2s;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
         }
 
         .btn-jogar:hover {
@@ -310,6 +312,444 @@
                 padding: 40px 0;
             }
         }
+
+        /* =========================================
+           7. MODAL NATIVO - PLANE BUILDINGS
+           ========================================= */
+        #pb-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 8, 18, 0.94);
+            backdrop-filter: blur(6px);
+            z-index: 999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: none;
+        }
+
+        #pb-modal.hidden {
+            display: none;
+        }
+
+        #pb-game-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            max-width: 480px;
+            max-height: 820px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+            overflow: hidden;
+            background: #1d3557;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        @media (max-width: 480px) {
+            #pb-game-container {
+                max-width: 100%;
+                max-height: 100%;
+                box-shadow: none;
+            }
+        }
+
+        #pb-canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+            outline: none;
+        }
+
+        #pb-hud {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            right: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            pointer-events: none;
+            z-index: 15;
+        }
+
+        #pb-hud-right {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            pointer-events: auto;
+        }
+
+        #pb-coin-hud {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            background: rgba(15, 23, 42, 0.78);
+            border: 2px solid rgba(255, 215, 0, 0.65);
+            border-radius: 999px;
+            padding: 6px 14px 6px 8px;
+            color: #ffd166;
+            font-weight: 800;
+            font-size: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+            pointer-events: auto;
+        }
+
+        .pb-coin-icon {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #fff3b0, #f4a261 70%, #b5651d 100%);
+            border: 2px solid #ffe066;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #7f4f24;
+            font-size: 12px;
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+
+        .pb-icon-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.35);
+            background: rgba(15, 23, 42, 0.78);
+            color: #ffffff;
+            font-size: 17px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            pointer-events: auto;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+            transition: transform 0.1s ease;
+            outline: none;
+        }
+
+        .pb-icon-btn:active {
+            transform: scale(0.92);
+        }
+
+        #pb-score-display {
+            position: absolute;
+            top: 64px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 56px;
+            font-weight: 900;
+            color: #ffffff;
+            text-shadow: 0 4px 0 #0f172a, 0 6px 16px rgba(0, 0, 0, 0.5);
+            pointer-events: none;
+            z-index: 12;
+            display: none;
+        }
+
+        #pb-level-alert {
+            position: absolute;
+            top: 132px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #d90429, #ef233c);
+            color: #ffffff;
+            font-weight: 900;
+            font-size: 14px;
+            letter-spacing: 0.8px;
+            padding: 8px 18px;
+            border-radius: 999px;
+            border: 2px solid #ffd166;
+            box-shadow: 0 6px 20px rgba(217, 4, 41, 0.6);
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: 16;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+
+        #pb-level-alert.visible {
+            opacity: 1;
+        }
+
+        .pb-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background: rgba(11, 19, 43, 0.45);
+            backdrop-filter: blur(3px);
+            z-index: 20;
+            transition: opacity 0.2s ease;
+        }
+
+        .pb-overlay.hidden {
+            display: none;
+        }
+
+        .pb-card {
+            width: 100%;
+            max-width: 350px;
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            border: 2px solid rgba(255, 255, 255, 0.18);
+            border-radius: 22px;
+            padding: 24px 20px;
+            text-align: center;
+            color: #f8fafc;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+        }
+
+        .pb-game-title {
+            font-size: 32px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            background: linear-gradient(180deg, #ffffff 0%, #93c5fd 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+        }
+
+        .pb-subtitle {
+            font-size: 13px;
+            color: #94a3b8;
+            margin-bottom: 18px;
+        }
+
+        .pb-pilot-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(56, 189, 248, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            color: #7dd3fc;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 6px 14px;
+            border-radius: 999px;
+            margin-bottom: 18px;
+        }
+
+        .pb-btn-primary {
+            width: 100%;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+            color: #ffffff;
+            font-size: 17px;
+            font-weight: 900;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #0369a1, 0 10px 20px rgba(2, 132, 199, 0.4);
+            transition: transform 0.08s ease;
+            margin-bottom: 10px;
+            outline: none;
+        }
+
+        .pb-btn-primary:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #0369a1;
+        }
+
+        .pb-btn-shop {
+            width: 100%;
+            padding: 12px 18px;
+            border: 2px solid #f59e0b;
+            border-radius: 14px;
+            background: linear-gradient(180deg, rgba(245, 158, 11, 0.22) 0%, rgba(180, 83, 9, 0.25) 100%);
+            color: #fcd34d;
+            font-size: 15px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: transform 0.08s ease, background 0.15s ease;
+            outline: none;
+        }
+
+        .pb-btn-shop:active {
+            transform: scale(0.97);
+        }
+
+        .pb-controls-hint {
+            margin-top: 14px;
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .pb-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin: 16px 0;
+        }
+
+        .pb-stat-box {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 10px 6px;
+        }
+
+        .pb-stat-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            color: #94a3b8;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .pb-stat-value {
+            font-size: 20px;
+            font-weight: 900;
+            color: #ffffff;
+        }
+
+        .pb-stat-value.gold {
+            color: #ffd166;
+        }
+
+        .pb-rank-pill {
+            display: inline-block;
+            padding: 5px 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            font-size: 12px;
+            font-weight: 800;
+            color: #e2e8f0;
+            margin-bottom: 16px;
+        }
+
+        .pb-shop-item {
+            background: rgba(15, 23, 42, 0.85);
+            border: 2px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            padding: 14px;
+            margin-bottom: 12px;
+            text-align: left;
+        }
+
+        .pb-shop-item.equipped {
+            border-color: #38bdf8;
+            background: rgba(14, 116, 144, 0.2);
+        }
+
+        .pb-shop-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .pb-shop-item-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .pb-shop-item-tag {
+            font-size: 11px;
+            font-weight: 800;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.2);
+            color: #7dd3fc;
+        }
+
+        .pb-shop-item-desc {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        .pb-btn-action {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 800;
+            text-transform: uppercase;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .pb-btn-equip {
+            background: #334155;
+            color: #e2e8f0;
+        }
+
+        .pb-btn-equipped {
+            background: #0284c7;
+            color: #ffffff;
+        }
+
+        .pb-btn-buy {
+            background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+            color: #1e1b4b;
+        }
+
+        .pb-btn-buy:disabled {
+            background: #334155;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+
+        .pb-custom-audio-row {
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed rgba(255, 255, 255, 0.14);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pb-custom-audio-label {
+            font-size: 11px;
+            color: #cbd5e1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .pb-btn-mini {
+            padding: 5px 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(30, 41, 59, 0.9);
+            color: #f8fafc;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            flex-shrink: 0;
+            outline: none;
+        }
+
+        .pb-btn-back {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            background: transparent;
+            color: #cbd5e1;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 4px;
+            outline: none;
+        }
     </style>
 </head>
 <body>
@@ -354,56 +794,43 @@
         </div>
     </footer>
 
-    <script>
-        /*
-           Adicione os jogos aqui dentro quando for publicar.
-        */
-        const listaDeJogos = [
-            {
-                titulo: "Plane Buildings",
-                genero: "Arcade",
-                descricao: "Jogo criado para a rezenha.",
-                imagem: "jogos/plane-buliding/capa.png",
-                link: "jogos/plane-buliding/index.html"
-            }
-        ];
+    <!-- =========================================
+         JOGO NATIVO: PLANE BUILDINGS
+         ========================================= -->
+    <div id="pb-modal" class="hidden" role="dialog" aria-modal="true" aria-label="Plane Buildings">
+        <div id="pb-game-container">
+            <canvas id="pb-canvas"></canvas>
 
-        const containerCatalogo = document.getElementById("container-catalogo");
+            <!-- HUD Superior -->
+            <div id="pb-hud">
+                <div id="pb-coin-hud" title="Moedas acumuladas">
+                    <div class="pb-coin-icon">$</div>
+                    <span id="pb-coin-count">0</span>
+                </div>
+                <div id="pb-hud-right">
+                    <button id="pb-sound-btn" class="pb-icon-btn" type="button" aria-label="Alternar som">🔊</button>
+                    <button id="pb-exit-btn" class="pb-icon-btn" type="button" aria-label="Sair do jogo" title="Voltar ao site">✕</button>
+                </div>
+            </div>
 
-        function carregarCatalogo() {
-            if (listaDeJogos.length === 0) {
-                containerCatalogo.innerHTML = `
-                    <div class="catalogo-vazio">
-                        <span class="icone">🛠️</span>
-                        <p>Os guri ainda estão cozinhando os primeiros jogos...</p>
-                        <small>Logo menos o catálogo vai estar recheado. Volte em breve!</small>
-                    </div>
-                `;
-                return;
-            }
+            <!-- Pontuação Ativa -->
+            <div id="pb-score-display">0</div>
 
-            let htmlCards = '<div class="grade-jogos">';
+            <!-- Alerta Nível 30 -->
+            <div id="pb-level-alert">⚠️ NÍVEL 30: DEFESA AÉREA ATIVADA!</div>
 
-            listaDeJogos.forEach(jogo => {
-                htmlCards += `
-                    <article class="card-jogo">
-                        <img src="${jogo.imagem}" alt="Capa de ${jogo.titulo}" class="card-capa" onerror="this.src='https://placehold.co/600x338/090a0c/22c55e?text=REZENHA+GAMES'">
-                        <div class="card-conteudo">
-                            <span class="card-genero">${jogo.genero}</span>
-                            <h3 class="card-titulo">${jogo.titulo}</h3>
-                            <p class="card-descricao">${jogo.descricao}</p>
-                            <a href="${jogo.link}" class="btn-jogar">Jogar agora</a>
-                        </div>
-                    </article>
-                `;
-            });
+            <!-- Tela Inicial -->
+            <div id="pb-start-overlay" class="pb-overlay">
+                <div class="pb-card">
+                    <div class="pb-game-title">Plane Buildings</div>
+                    <div class="pb-subtitle">Desvie dos arranha-céus e colete moedas!</div>
+                    <div class="pb-pilot-badge" id="pb-active-aircraft-label">✈️ Jato Comercial</div>
+                    <button id="pb-start-btn" class="pb-btn-primary" type="button">Decolar</button>
+                    <button id="pb-open-shop-start" class="pb-btn-shop" type="button">🛒 Loja / Hangar</button>
+                    <button id="pb-exit-start-btn" class="pb-btn-back" type="button">Voltar para REZENHA GAMES</button>
+                    <div class="pb-controls-hint">Toque na tela, clique ou pressione ESPAÇO</div>
+                </div>
+            </div>
 
-            htmlCards += '</div>';
-            containerCatalogo.innerHTML = htmlCards;
-        }
-
-        carregarCatalogo();
-    </script>
-
-</body>
-</html>
+            <!-- Tela de Game Over -->
+            <div id="pb-gameover-overlay" class="pb-overlay hidden">
